@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANTHER X AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b18;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;text-align:center;
+ background:#09182e;border-bottom:1px solid #168bff;
+}
+.logo{font-size:30px;font-weight:bold;color:#39aaff}
+.sub{font-size:12px;color:#9bb9dc;margin-top:5px}
+main{max-width:600px;margin:auto;padding:18px}
+.status{text-align:center;color:#55baff;margin:12px}
+.chat{
+ height:55vh;min-height:300px;overflow:auto;
+ background:#0a1426;border:1px solid #183b62;
+ border-radius:15px;padding:14px;
+}
+.msg{padding:12px;margin:10px 0;border-radius:12px;
+ line-height:1.5;max-width:90%;word-wrap:break-word}
+.bot{background:#132b49;border:1px solid #1766aa}
+.user{background:#0759a0;margin-left:auto}
+.controls{display:flex;gap:8px;margin-top:14px}
+input{
+ flex:1;min-width:0;padding:14px;border-radius:12px;
+ border:1px solid #267ac0;background:#101e32;color:white;
+ font-size:15px;
+}
+button{
+ border:0;border-radius:12px;padding:13px;
+ background:#0878d1;color:white;font-weight:bold;
+}
+#mic{width:55px;font-size:20px}
+.send{width:65px}
+.note{text-align:center;color:#8298b6;font-size:12px;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🐆 PANTHER X</div>
+ <div class="sub">YOUR PERSONAL AI ASSISTANT</div>
+</header>
+<main>
+ <div class="status" id="status">● PANTHER X ONLINE</div>
+ <div class="chat" id="chat">
+  <div class="msg bot">
+   नमस्ते Ansh! 😊<br>
+   मैं PANTHER X हूँ।<br>
+   बताओ, आज मैं तुम्हारी क्या मदद करूँ?
+  </div>
+ </div>
+ <div class="controls">
+  <input id="message" placeholder="मुझसे कुछ पूछो...">
+  <button class="send" onclick="sendMsg()">SEND</button>
+ </div>
+ <div class="controls">
+  <button id="mic" onclick="listen()">🎙️</button>
+  <button style="flex:1" onclick="speakLast()">🔊 जवाब सुनो</button>
+ </div>
+ <div class="note">PANTHER X • Think Smart. Act Fast.</div>
+</main>
+<script>
+let lastReply="नमस्ते Ansh! मैं PANTHER X हूँ।";
+const chat=document.getElementById("chat");
+
+function addMessage(text,type){
+ let div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function sendMsg(){
+ let input=document.getElementById("message");
+ let text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ let reply="मैंने तुम्हारी बात सुनी Ansh! 😊 अभी मेरा AI Brain जोड़ना बाकी है।";
+ if(/नमस्ते|हेलो|hello|hi/i.test(text))
+ reply="नमस्ते Ansh! 😊 PANTHER X तुम्हारी सेवा में है।";
+ if(/नाम/i.test(text))
+ reply="मेरा नाम PANTHER X है! 🐆";
+ if(/कौन हो/i.test(text))
+ reply="मैं तुम्हारा Personal AI Assistant PANTHER X हूँ।";
+ lastReply=reply;
+ setTimeout(()=>{addMessage(reply,"bot");},400);
+}
+
+function speakLast(){
+ if(!("speechSynthesis" in window)){
+ alert("इस ब्राउज़र में Voice सुविधा उपलब्ध नहीं है।");return;
+ }
+ let speech=new SpeechSynthesisUtterance(lastReply);
+ speech.lang="hi-IN";
+ speech.rate=1;
+ speechSynthesis.speak(speech);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+ alert("Voice recognition इस ब्राउज़र में उपलब्ध नहीं है।");return;
+ }
+ let rec=new SR();
+ rec.lang="hi-IN";
+ rec.onstart=()=>document.getElementById("status").textContent="🎙️ सुन रहा हूँ...";
+ rec.onresult=e=>{
+ document.getElementById("message").value=e.results[0][0].transcript;
+ sendMsg();
+ };
+ rec.onerror=()=>document.getElementById("status").textContent="● PANTHER X ONLINE";
+ rec.onend=()=>document.getElementById("status").textContent="● PANTHER X ONLINE";
+ rec.start();
+}
+</script>
+</body>
+</html>
